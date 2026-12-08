@@ -1,0 +1,7 @@
+build/
+out/
+keys/
+.gradle/
+app/build/
+local.properties
+stage/

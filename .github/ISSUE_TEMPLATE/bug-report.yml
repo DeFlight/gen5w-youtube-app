@@ -1,0 +1,58 @@
+name: Something doesn't work
+description: A page, video, sound, the keyboard, favorites or the driving cover not working as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying Gen5W YouTube App. The details below let us see what your car is doing without guessing.
+
+        **Don't post your VIN, phone number, passwords or account details.** Screenshots and logs can show what you typed or the pages you were on, so check them first.
+  - type: input
+    id: car
+    attributes:
+      label: Car
+      description: Make, model, year, trim and region
+      placeholder: 2025 Hyundai Ioniq 6 Limited, US
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Head unit software
+      description: The head unit's software version
+      placeholder: CEEV.USA.0000.V015.012.260507
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: NEMESIS version and Gen5W YouTube App version
+      placeholder: NEMESIS 1.17.2, Gen5W YouTube App 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: internet
+    attributes:
+      label: How the head unit gets internet
+      description: The car's own hotspot, your phone's hotspot, home Wi-Fi...
+      placeholder: Car's Verizon hotspot
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The site or video, what you did, what you expected and what you got
+      placeholder: |
+        youtube.com, full screen: no sound
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Gen5W YouTube App log
+      description: "/data/nemesis/logs/deflight.youtube/youtube.log on the head unit, if you can copy it. It records what the app did (start, audio, driving, full screen), not the videos you watch. Attach it here."
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Did it work before (which version)? Every time, or only sometimes?

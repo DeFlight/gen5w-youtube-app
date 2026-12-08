@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- package, versions and SDK levels are in app/build.gradle -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- track_exclusive (the car's audio gate) needs it -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- the car's launcher checks this in finish() -->
+    <uses-permission android:name="android.permission.GET_TASKS" />
+    <uses-sdk tools:overrideLibrary="androidx.lifecycle.process,androidx.startup,org.mozilla.geckoview" />
+    <application android:name=".App"
+        android:label="@string/app_name" android:icon="@drawable/ic_launcher"
+        android:allowBackup="false" android:hardwareAccelerated="true">
+        <activity android:name=".Player"
+            android:theme="@android:style/Theme.Holo.NoActionBar.Fullscreen"
+            android:exported="true"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|orientation|uiMode|screenSize|screenLayout|smallestScreenSize"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <!-- listed by launchers that show every app, like ccNC Home -->
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

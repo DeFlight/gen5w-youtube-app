@@ -1,0 +1,3 @@
+/* Video keeps its own shape, also in full screen (the car's screen is 8:3, video is mostly 16:9):
+   bars at the sides instead of a stretched picture. */
+video { object-fit: contain !important; }
