@@ -1,12 +1,12 @@
 [nemesis]
 version=1.2
-id=deflight.youtube
-name=Gen5W YouTube
+id=deflight.yt.app
+name=YouTube App
 type=application
 favicon=icon.png
 package-version=@VERSION@
 short-desc="YouTube on the car's screen, sound while driving."
-detailed-desc="Gen5W YouTube @VERSION@ (DeFlight, LLC): YouTube's mobile site with big buttons and its own keyboard. Video only when parked, full screen; sound keeps playing while driving. Needs internet and the Wireless CarPlay and Improved Android Auto package."
+detailed-desc="YouTube App @VERSION@ (DeFlight, LLC): YouTube's mobile site with big buttons and its own keyboard. Video only when parked, full screen; sound keeps playing while driving. Needs internet and the Wireless CarPlay and Improved Android Auto package."
 os=any
 models=any
 depends=projection.carplay-aa@>=1.0.0
@@ -15,5 +15,5 @@ postinstall=scripts/setup.sh
 [app.0]
 kind=apk
 path=app/YouTube.apk
-package=com.deflight.youtube
-component=com.deflight.youtube/.Player
+package=com.deflight.yt.app
+component=com.deflight.yt.app/.Player

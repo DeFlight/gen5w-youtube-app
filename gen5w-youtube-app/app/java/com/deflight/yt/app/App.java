@@ -1,4 +1,4 @@
-package com.deflight.youtube;
+package com.deflight.yt.app;
 
 import java.io.File;
 
@@ -15,11 +15,11 @@ public class App extends androidx.multidex.MultiDexApplication {
     }
     /*
      * The web engine keeps its profile (sign-ins, cookies, site data) under the app's files folder.
-     * NEMESIS updates delete that folder, so when /data/nemesis/youtube is there (made by the package's
-     * setup script) the files folder is /data/nemesis/youtube/engine instead, and sign-ins stay through
+     * NEMESIS updates delete that folder, so when /data/nemesis/yt.app is there (made by the package's
+     * setup script) the files folder is /data/nemesis/yt.app/engine instead, and sign-ins stay through
      * updates.
      */
-    static final File KEEP = new File("/data/nemesis/youtube/engine");
+    static final File KEEP = new File("/data/nemesis/yt.app/engine");
 
     @Override public File getFilesDir() {
         File parent = KEEP.getParentFile();

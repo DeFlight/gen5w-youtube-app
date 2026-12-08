@@ -1,9 +1,9 @@
 {
   "manifest_version": 2,
-  "name": "Gen5W YouTube helper",
+  "name": "YouTube App helper",
   "version": "1.0",
   "description": "Video keeps its own shape, goes full screen when it starts, and talks to the app.",
-  "browser_specific_settings": { "gecko": { "id": "yt@deflight.youtube" } },
+  "browser_specific_settings": { "gecko": { "id": "yt@deflight.yt.app" } },
   "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons"],
   "content_scripts": [{
     "matches": ["*://*.youtube.com/*"],

@@ -1,12 +1,9 @@
 # Gen5W YouTube App
 
-YouTube on the screen of Hyundai, Kia and Genesis cars with a Gen5W head unit, as a NEMESIS package: YouTube's mobile site with big buttons, its own keyboard and the car's day and night colours. Video only when parked; the sound keeps playing while you drive.
+YouTube on the screen of Hyundai, Kia and Genesis cars with a Gen5W head unit, as a NEMESIS package. In NEMESIS it's **YouTube App**; on the car it's called **YouTube**. It shows YouTube's mobile site with big buttons, its own keyboard and the car's day and night colours. Video only when parked; the sound keeps playing while you drive.
 
 > [!CAUTION]
 > $\color{red}{\textsf{\textbf{No video while driving.}}}$ When the car's driving restriction is on, the video is covered by a "now playing" screen and only the sound plays.
-
-> [!NOTE]
-> **Test build.** 0.1.0 is the first build and hasn't been confirmed on a car yet.
 
 - **YouTube's own site and player:** the app shows m.youtube.com in its own web engine (GeckoView, the engine of Firefox for Android), so sign-in, subscriptions, playlists and YouTube's quality settings work as they do on a phone's browser.
 - **Full screen by itself:** when parked, a video you open goes full screen. Tap the video for a Back button; the car's Back button works too.
@@ -31,7 +28,7 @@ By DeFlight, LLC.
 
 ## Using it
 
-Open it with **Launch** in NEMESIS Manager, or its card on the ccNC home screen if you use ccNC.
+Open it with **Launch** on YouTube App in NEMESIS Manager, or its **YouTube** card on the ccNC home screen if you use ccNC.
 
 **The bar**, left to right:
 
@@ -56,9 +53,9 @@ Open it with **Launch** in NEMESIS Manager, or its card on the ccNC home screen 
 - **Internet:** the head unit needs its own internet connection: the car's built-in hotspot, a phone's hotspot or Wi-Fi. If there's none, the app says so.
 - **While driving:** the app follows the car's own driving restriction, the one that blocks the car's video player while you drive. The car decides when it's on.
 - **Sound:** when a video plays, the app takes over the car's media source, like switching to Bluetooth or radio. If another source takes over (radio, CarPlay, a call), the video pauses. Closing the app with nothing playing gives the previous source back.
-- **Your sign-in stays through updates:** sign-ins and YouTube's settings are kept in `/data/nemesis/youtube` on the head unit, which NEMESIS updates don't touch. Uninstalling leaves them there; delete that folder to sign out for good.
+- **Your sign-in stays through updates:** sign-ins and YouTube's settings are kept in `/data/nemesis/yt.app` on the head unit, which NEMESIS updates don't touch. Uninstalling leaves them there; delete that folder to sign out for good.
 - **Size:** the web engine makes the package about 65 MB.
-- **The log** is `/data/nemesis/logs/deflight.youtube/youtube.log` on the head unit. It records what the app does (starting, audio, driving, full screen), not the videos you watch.
+- **The log** is `/data/nemesis/logs/deflight.yt.app/youtube.log` on the head unit. It records what the app does (starting, audio, driving, full screen), not the videos you watch.
 
 ## Requirements
 
@@ -69,7 +66,7 @@ Open it with **Launch** in NEMESIS Manager, or its card on the ccNC home screen 
 
 ## Compatibility
 
-**Being tested on:**
+**Tested:**
 
 | Car | Firmware |
 |---|---|
@@ -85,14 +82,14 @@ Download the files from [Releases](../../releases).
 
 | File | For |
 |---|---|
-| `gen5w-youtube-v<version>-usb.zip` | installing from NEMESIS with a USB drive |
-| `gen5w-youtube-v<version>-nemesis-package.zip` | the NEMESIS package itself, for the Package Store or `nemesis install`. Not for unzipping onto a drive |
+| `gen5w-youtube-app-v<version>-usb.zip` | installing from NEMESIS with a USB drive |
+| `gen5w-youtube-app-v<version>-nemesis-package.zip` | the NEMESIS package itself, for the Package Store or `nemesis install`. Not for unzipping onto a drive |
 
-1. Unzip `gen5w-youtube-v<version>-usb.zip` onto the top level of a FAT32 or exFAT USB drive, so the drive has `NEMESIS.data` and the `packages` folder at its top level.
-2. Once Android is up, plug the drive into the car and confirm the install.
+1. Unzip `gen5w-youtube-app-v<version>-usb.zip` onto the top level of a FAT32 or exFAT USB drive, so the drive has `NEMESIS.data` and the `packages` folder at its top level.
+2. Once Android is up, plug the drive into the car and confirm the install of "YouTube App".
 3. Open it with **Launch** in NEMESIS Manager (or from the ccNC home screen if you use ccNC).
 
-Updates install the same way; your sign-in stays. To remove it, uninstall it in NEMESIS Manager.
+Updates install the same way; your sign-in stays. To remove it, uninstall YouTube App in NEMESIS Manager.
 
 ## How it works
 
@@ -100,10 +97,11 @@ Updates install the same way; your sign-in stays. To remove it, uninstall it in 
 - **YouTube:** the app loads YouTube's mobile site; it doesn't download or extract YouTube's video streams. A small add-on built into the app (`app/assets/yt`) runs in YouTube's page: it keeps video from being stretched (`object-fit: contain`), puts a video that starts on a watch page into full screen, and opens YouTube's own quality menu. It talks to the app through GeckoView's native messaging.
 - **While driving:** the car's `RegulationActivityManager.getStatus()` and its `ACTION_ENTER_REGULATION` / `ACTION_EXIT_REGULATION` broadcasts. Driving covers the page with the app's now-playing screen; the page stays active, so the sound continues. Title and position come from the page's media session (GeckoView `MediaSession`), and the buttons control it.
 - **Sound:** audio focus with the Music Streaming mode (130), the car's media output unmuted (`MicomAudioManager.setMute(3)`) and the app's audio sessions let through (`track_exclusive=50`), as [cabinwright](https://github.com/cabinwright/menu/blob/main/docs/audio.md) found on a Gen5W EV6. Losing focus pauses the video.
+- **Its name inside:** the app is `com.deflight.yt.app` (NEMESIS package `deflight.yt.app`). The head unit refuses to install an app with "youtube" in its package name: Android reports `INSTALL_PARSE_FAILED_INCONSISTENT_CERTIFICATES` and logs nothing more, whatever the signature. Only the names you see say YouTube.
 - **Full screen and the car's header:** the activity is full screen from the start (`Theme.Holo.NoActionBar.Fullscreen`), so the car's status bar stays away.
-- **Data:** the package's `postinstall` script (`pkg/scripts/setup.sh`, runs as root) makes `/data/nemesis/youtube` and `/data/nemesis/logs/deflight.youtube` and gives them to the app, adding only the "search" (pass-through) permission for others on `/data/nemesis` and `/data/nemesis/logs`. The engine's profile is `/data/nemesis/youtube/engine`.
+- **Data:** the package's `postinstall` script (`pkg/scripts/setup.sh`, runs as root) makes `/data/nemesis/yt.app` and `/data/nemesis/logs/deflight.yt.app` and gives them to the app, adding only the "search" (pass-through) permission for others on `/data/nemesis` and `/data/nemesis/logs`. The engine's profile is `/data/nemesis/yt.app/engine`.
 
-Files, in `gen5w-youtube-app/`: `app/java/com/deflight/youtube/Player.java` (the app), `App.java` (where the engine keeps its files), `app/assets/yt/` (the page add-on), `pkg/` (the NEMESIS package and its setup script).
+Files, in `gen5w-youtube-app/`: `app/java/com/deflight/yt/app/Player.java` (the app), `App.java` (where the engine keeps its files), `app/assets/yt/` (the page add-on), `pkg/` (the NEMESIS package and its setup script).
 
 ## Building
 

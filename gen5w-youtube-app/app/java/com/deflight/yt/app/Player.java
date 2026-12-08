@@ -1,4 +1,4 @@
-package com.deflight.youtube;
+package com.deflight.yt.app;
 
 import android.app.Activity;
 import android.content.BroadcastReceiver;
@@ -318,12 +318,12 @@ public class Player extends Activity {
 
     // ---------------------------------------------------------------- log
 
-    /* What the app does, no web addresses: /data/nemesis/logs/deflight.youtube/youtube.log (NEMESIS Manager -> Logs). */
+    /* What the app does, no web addresses: /data/nemesis/logs/deflight.yt.app/youtube.log (NEMESIS Manager -> Logs). */
     static void L(String what) {
         String line = new java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(new java.util.Date()) + " " + what;
         android.util.Log.i("Gen5WYouTube", what);
         try {
-            java.io.File f = new java.io.File("/data/nemesis/logs/deflight.youtube/youtube.log");
+            java.io.File f = new java.io.File("/data/nemesis/logs/deflight.yt.app/youtube.log");
             if (f.getParentFile().canWrite()) {
                 if (f.length() > 1024 * 1024) f.renameTo(new java.io.File(f.getParentFile(), "youtube.log.1"));
                 java.io.FileWriter w = new java.io.FileWriter(f, true);
@@ -396,7 +396,7 @@ public class Player extends Activity {
             port = null;
         }
         if (helper == null) {
-            runtime.getWebExtensionController().ensureBuiltIn("resource://android/assets/yt/", "yt@deflight.youtube")
+            runtime.getWebExtensionController().ensureBuiltIn("resource://android/assets/yt/", "yt@deflight.yt.app")
                     .accept(new GeckoResult.Consumer<WebExtension>() {
                         public void accept(WebExtension e) { helper = e; L("helper ready"); hookHelper(); }
                     }, new GeckoResult.Consumer<Throwable>() {
@@ -739,7 +739,7 @@ public class Player extends Activity {
 
     void showKeyboard(boolean show) {
         kbOpen = show;
-        if (show) hideCarKeyboard();
+        if (show) { hideCarKeyboard(); fillKeyboard(); } // the Enter key reads Search or Enter, by where it types
         else if (search.hasFocus()) gv.requestFocus();
         sync();
     }
@@ -820,7 +820,7 @@ public class Player extends Activity {
         String label() {
             if (k.equals(NUM)) return numbers ? "abc" : "123";
             if (k.equals(SPACE)) return "Space";
-            if (k.equals(ENTER)) return "Search";
+            if (k.equals(ENTER)) return kbField == search ? "Search" : "Enter"; // the page's own fields (sign-in...) get Enter
             return upper && k.length() == 1 ? k.toUpperCase() : k;
         }
 

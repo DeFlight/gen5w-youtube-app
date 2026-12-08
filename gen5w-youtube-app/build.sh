@@ -1,10 +1,10 @@
 #!/bin/bash
-# Gen5W YouTube build. Env (defaults are this workspace's paths):
+# YouTube App build. Env (defaults are this workspace's paths):
 #   ANDROID_HOME Android SDK with platforms/android-34 and build-tools/34.0.0 (Gradle + AGP 8.7 build the APK)
 #   BUILD_TOOLS  build-tools 34.0.0 (zipalign, apksigner)
 #   JAVA_HOME    JDK 17 (d8 fails on JDK 21)
 #   APP_KEYSTORE / APP_KEYSTORE_PASS  deflight-app.p12 and its password
-# Output: out/gen5w-youtube-v<V>-nemesis-package.zip and out/gen5w-youtube-v<V>-usb.zip
+# Output: out/gen5w-youtube-app-v<V>-nemesis-package.zip and out/gen5w-youtube-app-v<V>-usb.zip
 set -euo pipefail
 cd "$(dirname "$0")"
 BUILD_TOOLS=${BUILD_TOOLS:-/opt/asdk/sdk/build-tools/34.0.0}
@@ -35,14 +35,14 @@ sed "s/@VERSION@/$V/g" pkg/NEMESIS.data.in > "$P/NEMESIS.data"
 cp pkg/icon.png "$P/icon.png"
 mkdir -p "$P/scripts" && cp pkg/scripts/*.sh "$P/scripts/" && chmod 755 "$P/scripts/"*.sh
 cp "$B/YouTube.apk" "$P/app/YouTube.apk"
-PKG="out/gen5w-youtube-v$V-nemesis-package.zip"
+PKG="out/gen5w-youtube-app-v$V-nemesis-package.zip"
 rm -f "$PKG" && (cd "$P" && zip -q -X -r "../../$PKG" NEMESIS.data icon.png app scripts)
 
 U="$B/usb"
 mkdir -p "$U/packages"
-printf '[nemesis]\nversion=1.0\ntype=install\npath=packages/deflight.youtube.zip\n' > "$U/NEMESIS.data"
-cp "$PKG" "$U/packages/deflight.youtube.zip"
-USB="out/gen5w-youtube-v$V-usb.zip"
+printf '[nemesis]\nversion=1.0\ntype=install\npath=packages/deflight.yt.app.zip\n' > "$U/NEMESIS.data"
+cp "$PKG" "$U/packages/deflight.yt.app.zip"
+USB="out/gen5w-youtube-app-v$V-usb.zip"
 rm -f "$USB" && (cd "$U" && zip -q -X -r "../../$USB" NEMESIS.data packages)
 ls -l out
-(cd out && sha256sum "gen5w-youtube-v$V-nemesis-package.zip" "gen5w-youtube-v$V-usb.zip" > SHA256SUMS && cat SHA256SUMS)
+(cd out && sha256sum "gen5w-youtube-app-v$V-nemesis-package.zip" "gen5w-youtube-app-v$V-usb.zip" > SHA256SUMS && cat SHA256SUMS)

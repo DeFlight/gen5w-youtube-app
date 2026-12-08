@@ -1,12 +1,12 @@
 #!/system/bin/sh
 # postinstall: the app keeps the web engine's profile (sign-ins and cookies, in engine/) in
-# /data/nemesis/youtube and its log in /data/nemesis/logs/deflight.youtube, outside its Android data, so they stay when NEMESIS
+# /data/nemesis/yt.app and its log in /data/nemesis/logs/deflight.yt.app, outside its Android data, so they stay when NEMESIS
 # updates the app (an update uninstalls the old version first). Make both folders and give them to the
 # app (a reinstall can give it a new user id). The app needs to pass through /data/nemesis and
 # /data/nemesis/logs to reach them: only the "search" (x) bit for others is added, never read.
 # Toolbox and mksh only: the owner and modes come from ls -ld.
 export PATH=/data/nemesis/bin:/sbin:/vendor/bin:/system/sbin:/system/bin:/system/xbin
-APP=/data/data/com.deflight.youtube
+APP=/data/data/com.deflight.yt.app
 [ -d "$APP" ] || exit 0
 set -- $(ls -ld "$APP")
 OWNER=$2
@@ -51,6 +51,6 @@ own() {
 mkdir -p /data/nemesis/logs
 traverse /data/nemesis
 traverse /data/nemesis/logs
-own /data/nemesis/youtube
-own /data/nemesis/logs/deflight.youtube
+own /data/nemesis/yt.app
+own /data/nemesis/logs/deflight.yt.app
 exit 0

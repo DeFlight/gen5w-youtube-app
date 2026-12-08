@@ -20,9 +20,9 @@
             android:windowSoftInputMode="stateAlwaysHidden|adjustResize"
             android:launchMode="singleTask">
             <intent-filter>
+                <!-- MAIN only, no LAUNCHER: ccNC Home then shows the app's own icon on its card (it gives
+                     LAUNCHER apps its generic icon), as it does for mod apps. NEMESIS opens it by component. -->
                 <action android:name="android.intent.action.MAIN" />
-                <!-- listed by launchers that show every app, like ccNC Home -->
-                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
     </application>

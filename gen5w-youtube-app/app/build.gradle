@@ -1,14 +1,14 @@
 plugins { id 'com.android.application' }
 
 android {
-    namespace 'com.deflight.youtube'
+    namespace 'com.deflight.yt.app'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.deflight.youtube'
+        applicationId 'com.deflight.yt.app'
         minSdk 19
         targetSdk 19
-        versionCode 1
-        versionName '0.1.0'
+        versionCode 4
+        versionName '1.0.0'
         multiDexEnabled true
         ndk { abiFilters 'armeabi-v7a' }
     }

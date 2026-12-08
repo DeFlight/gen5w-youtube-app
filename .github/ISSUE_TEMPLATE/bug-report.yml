@@ -28,7 +28,7 @@ body:
     id: versions
     attributes:
       label: NEMESIS version and Gen5W YouTube App version
-      placeholder: NEMESIS 1.17.2, Gen5W YouTube App 0.1.0
+      placeholder: NEMESIS 1.17.2, YouTube App 1.0.0
     validations:
       required: true
   - type: input
@@ -50,7 +50,7 @@ body:
     id: log
     attributes:
       label: Gen5W YouTube App log
-      description: "/data/nemesis/logs/deflight.youtube/youtube.log on the head unit, if you can copy it. It records what the app did (start, audio, driving, full screen), not the videos you watch. Attach it here."
+      description: "/data/nemesis/logs/deflight.yt.app/youtube.log on the head unit, if you can copy it. It records what the app did (start, audio, driving, full screen), not the videos you watch. Attach it here."
   - type: textarea
     id: more
     attributes:
