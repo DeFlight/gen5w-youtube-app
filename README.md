@@ -1,6 +1,6 @@
 # Gen5W YouTube App
 
-YouTube on the screen of Hyundai, Kia and Genesis cars with a Gen5W head unit, as a NEMESIS package. In NEMESIS it's **YouTube App**; on the car it's called **YouTube**. It shows YouTube's mobile site with big buttons, its own keyboard and the car's day and night colours. Video only when parked; the sound keeps playing while you drive.
+YouTube on the screen of Hyundai, Kia and Genesis cars with a Gen5W head unit, as a NEMESIS package. In NEMESIS it's **Gen5W YouTube App**; on the car it's called **YouTube**. It shows YouTube's mobile site with big buttons, its own keyboard and the car's day and night colours. Video only when parked; the sound keeps playing while you drive.
 
 > [!CAUTION]
 > $\color{red}{\textsf{\textbf{No video while driving.}}}$ When the car's driving restriction is on, the video is covered by a "now playing" screen and only the sound plays.
@@ -28,7 +28,7 @@ By DeFlight, LLC.
 
 ## Using it
 
-Open it with **Launch** on YouTube App in NEMESIS Manager, or its **YouTube** card on the ccNC home screen if you use ccNC.
+Open it with **Launch** on Gen5W YouTube App in NEMESIS Manager, or its **YouTube** card on the ccNC home screen if you use ccNC.
 
 **The bar**, left to right:
 
@@ -86,10 +86,10 @@ Download the files from [Releases](../../releases).
 | `gen5w-youtube-app-v<version>-nemesis-package.zip` | the NEMESIS package itself, for the Package Store or `nemesis install`. Not for unzipping onto a drive |
 
 1. Unzip `gen5w-youtube-app-v<version>-usb.zip` onto the top level of a FAT32 or exFAT USB drive, so the drive has `NEMESIS.data` and the `packages` folder at its top level.
-2. Once Android is up, plug the drive into the car and confirm the install of "YouTube App".
+2. Once Android is up, plug the drive into the car and confirm the install of "Gen5W YouTube App".
 3. Open it with **Launch** in NEMESIS Manager (or from the ccNC home screen if you use ccNC).
 
-Updates install the same way; your sign-in stays. To remove it, uninstall YouTube App in NEMESIS Manager.
+Updates install the same way; your sign-in stays. To remove it, uninstall Gen5W YouTube App in NEMESIS Manager.
 
 ## How it works
 
