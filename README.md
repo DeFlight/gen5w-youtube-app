@@ -50,7 +50,7 @@ Open it with **Launch** on Gen5W YouTube App in NEMESIS Manager, or its **YouTub
 ## Good to know
 
 - **Sound after closing the app:** YouTube only allows sound to keep playing in the background for **YouTube Premium** members. Signed in with Premium, the sound keeps going when you close the app or switch screens. Without Premium, YouTube stops it; open the app again to continue.
-- **Internet:** the head unit needs its own internet connection: the car's built-in hotspot, a phone's hotspot or Wi-Fi. If there's none, the app says so.
+- **Internet:** the head unit needs Wi-Fi (a phone's hotspot works) or a phone's Bluetooth connection. **The app never uses the car's built-in mobile data:** while that's the head unit's only connection, the page is covered with "No Wi-Fi or phone connection" and nothing goes out; it reloads by itself when Wi-Fi or the phone is back.
 - **While driving:** the app follows the car's own driving restriction, the one that blocks the car's video player while you drive. The car decides when it's on.
 - **Sound:** when a video plays, the app takes over the car's media source, like switching to Bluetooth or radio. If another source takes over (radio, CarPlay, a call), the video pauses. Closing the app with nothing playing gives the previous source back.
 - **Your sign-in stays through updates:** sign-ins and YouTube's settings are kept in `/data/nemesis/yt.app` on the head unit, which NEMESIS updates don't touch. Uninstalling leaves them there; delete that folder to sign out for good.
@@ -61,7 +61,7 @@ Open it with **Launch** on Gen5W YouTube App in NEMESIS Manager, or its **YouTub
 
 - A Hyundai, Kia or Genesis with a **Gen5W** navigation head unit (32-bit ARM, Android 4.4).
 - **NEMESIS 1.17 or newer.** After a car firmware update, NEMESIS has to be installed again.
-- **Internet** on the head unit (see [Good to know](#good-to-know)).
+- **Wi-Fi or a phone connection** on the head unit; the car's built-in mobile data isn't used (see [Good to know](#good-to-know)).
 - **[Wireless CarPlay and Improved Android Auto](https://github.com/xwtk/projection.carplay-aa)** (NEMESIS package `projection.carplay-aa`). NEMESIS won't install the app without it.
 
 ## Compatibility

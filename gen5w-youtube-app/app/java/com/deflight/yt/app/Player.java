@@ -137,6 +137,11 @@ public class Player extends Activity {
         f.addAction(ENTER_REG);
         f.addAction(EXIT_REG);
         registerReceiver(regRx, f);
+        registerReceiver(netRx, new IntentFilter(android.net.ConnectivityManager.CONNECTIVITY_ACTION));
+        blocked = modem();    // the current state, applied before anything loads
+        commitPref(proxyType, Integer.valueOf(blocked ? 1 : 0));
+        L(blocked ? "car modem active: blocked" : "car modem not active: allowed");
+        sync();
 
         L("start, fresh engine " + fresh);
         if (fresh) load(SITE);
@@ -211,6 +216,8 @@ public class Player extends Activity {
 
         nowPlaying = buildNowPlaying();
         content.addView(nowPlaying, new FrameLayout.LayoutParams(-1, -1));
+        blockedView = buildBlocked();
+        content.addView(blockedView, new FrameLayout.LayoutParams(-1, -1));
         content.addView(buildNotice());
 
         kbSide = buildKeyboard();
@@ -336,17 +343,108 @@ public class Player extends Activity {
     // ---------------------------------------------------------------- engine
 
     /* Engine prefs GeckoView has no setter for, passed the way the Browser does (its config file is skipped below Android 5). */
-    static void enginePref(GeckoRuntimeSettings settings, String name, Object value) {
+    static Object enginePref(GeckoRuntimeSettings settings, String name, Object value) {
         try {
             Class<?> pref = Class.forName("org.mozilla.geckoview.RuntimeSettings$Pref");
             java.lang.reflect.Constructor<?> c = pref.getDeclaredConstructor(
                     Class.forName("org.mozilla.geckoview.RuntimeSettings"), String.class, Object.class);
             c.setAccessible(true);
-            c.newInstance(settings, name, value);
+            Object o = c.newInstance(settings, name, value);
             L("engine pref " + name + " = " + value);
+            return o;
         } catch (Throwable t) {
             L("engine pref " + name + " failed: " + t);
+            return null;
         }
+    }
+
+    /* Changes an engine pref while the engine runs (RuntimeSettings$Pref.commit, as GeckoView's own setters do). */
+    static void commitPref(Object pref, Object value) {
+        if (pref == null) return;
+        try {
+            Method m = pref.getClass().getDeclaredMethod("commit", Object.class);
+            m.setAccessible(true);
+            m.invoke(pref, value);
+            L("engine pref now " + value + " (" + pref.getClass().getField("name").get(pref) + ")");
+        } catch (Throwable t) {
+            L("engine pref change failed: " + t);
+        }
+    }
+
+    // ---------------------------------------------------------------- the car's built-in modem
+
+    /*
+     * The app never uses the car's built-in mobile data. A connection is the modem when Android reports it as mobile
+     * data, or its network interface is rmnet (the car's cellular link, as HMG-API names it). Wi-Fi, a phone's
+     * Bluetooth connection and anything else are allowed. Android 4.4 can't tie one app to one network, so while the
+     * modem is the active connection every request the engine makes goes to a proxy that doesn't exist
+     * (127.0.0.1:9) and nothing gets out; the page is covered and paused. When Wi-Fi or the phone is back, the proxy
+     * is lifted and the page reloads. Checked on every network change and every second (the poll).
+     */
+    static Object proxyType;
+    static boolean blocked;
+    View blockedView;
+
+    boolean modem() {
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            android.net.NetworkInfo n = cm.getActiveNetworkInfo();
+            if (n == null || !n.isConnected()) return false;   // no connection: nothing to block
+            int t = n.getType();
+            if (t == android.net.ConnectivityManager.TYPE_MOBILE || t == android.net.ConnectivityManager.TYPE_MOBILE_DUN
+                    || t == android.net.ConnectivityManager.TYPE_MOBILE_HIPRI || t == android.net.ConnectivityManager.TYPE_MOBILE_MMS
+                    || t == android.net.ConnectivityManager.TYPE_MOBILE_SUPL) return true;
+            try {
+                Object lp = cm.getClass().getMethod("getActiveLinkProperties").invoke(cm);
+                Object ifn = lp == null ? null : lp.getClass().getMethod("getInterfaceName").invoke(lp);
+                if (ifn != null && ifn.toString().startsWith("rmnet")) return true;
+            } catch (Throwable t2) { }
+            return false;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    void checkNetwork() {
+        boolean m = modem();
+        if (m == blocked) return;
+        blocked = m;
+        L(m ? "car modem active: blocked" : "car modem not active: allowed");
+        commitPref(proxyType, Integer.valueOf(m ? 1 : 0));
+        if (m) {
+            if (media != null) media.pause();
+            if (fullScreen) leaveFullScreen();
+            kbOpen = false;
+        } else if (session != null) {
+            session.reload();
+        }
+        sync();
+    }
+
+    final BroadcastReceiver netRx = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) { checkNetwork(); }
+    };
+
+    View buildBlocked() {
+        LinearLayout cover = new LinearLayout(this);
+        cover.setOrientation(LinearLayout.VERTICAL);
+        cover.setGravity(Gravity.CENTER);
+        cover.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{BG, BG2}));
+        cover.setClickable(true);
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        card.setPadding(px(48), px(28), px(48), px(28));
+        card.setBackground(round(CARD, 16, EDGE));
+        card.addView(text("No Wi-Fi or phone connection", 30, TEXT));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.topMargin = px(12);
+        TextView why = text("YouTube doesn't use the car's built-in mobile data. Connect the head unit to Wi-Fi or your phone.", 18, DIM);
+        why.setGravity(Gravity.CENTER);
+        why.setMaxWidth(px(720));
+        card.addView(why, lp);
+        cover.addView(card, new LinearLayout.LayoutParams(-2, -2));
+        return cover;
     }
 
     class Gecko extends GeckoView {
@@ -364,7 +462,7 @@ public class Player extends Activity {
 
     void load(String u) {
         if (u == null) return;
-        if (!online()) say("No internet. Connect the head unit to Wi-Fi or the car's hotspot.");
+        if (!online()) say("No internet. Connect the head unit to Wi-Fi or your phone.");
         session.loadUri(u);
     }
 
@@ -385,6 +483,23 @@ public class Player extends Activity {
             // the page helper may go full screen without a tap (a video that starts while parked)
             enginePref(settings, "full-screen-api.allow-trusted-requests-only", Boolean.FALSE);
             enginePref(settings, "full-screen-api.warning.timeout", Integer.valueOf(0));
+            // the car's modem: a proxy that goes nowhere, switched on while the modem is the connection (checkNetwork)
+            proxyType = enginePref(settings, "network.proxy.type", Integer.valueOf(0));
+            enginePref(settings, "network.proxy.http", "127.0.0.1");
+            enginePref(settings, "network.proxy.http_port", Integer.valueOf(9));
+            enginePref(settings, "network.proxy.ssl", "127.0.0.1");
+            enginePref(settings, "network.proxy.ssl_port", Integer.valueOf(9));
+            enginePref(settings, "network.proxy.share_proxy_settings", Boolean.FALSE);
+            enginePref(settings, "network.proxy.no_proxies_on", "");
+            // nothing goes out behind the page: no video calls, link lookups ahead of time, connectivity checks or DNS over HTTPS
+            enginePref(settings, "media.peerconnection.enabled", Boolean.FALSE);
+            enginePref(settings, "network.prefetch-next", Boolean.FALSE);
+            enginePref(settings, "network.dns.disablePrefetch", Boolean.TRUE);
+            enginePref(settings, "network.predictor.enabled", Boolean.FALSE);
+            enginePref(settings, "network.http.speculative-parallel-limit", Integer.valueOf(0));
+            enginePref(settings, "network.connectivity-service.enabled", Boolean.FALSE);
+            enginePref(settings, "network.captive-portal-service.enabled", Boolean.FALSE);
+            enginePref(settings, "network.trr.mode", Integer.valueOf(5));
             runtime = GeckoRuntime.create(getApplicationContext(), settings);
         }
         if (session == null) {
@@ -567,6 +682,7 @@ public class Player extends Activity {
         search.setHint(on ? "Search YouTube" : "Driving: sound only");
         kbSide.setVisibility(kbOpen && on && !fullScreen ? View.VISIBLE : View.GONE);
         nowPlaying.setVisibility(on ? View.GONE : View.VISIBLE);
+        if (blockedView != null) blockedView.setVisibility(blocked ? View.VISIBLE : View.GONE);
         bar.setVisibility(fullScreen ? View.GONE : View.VISIBLE);
         barLine.setVisibility(fullScreen ? View.GONE : View.VISIBLE);
     }
@@ -857,6 +973,7 @@ public class Player extends Activity {
         public void run() {
             int s = readRegulation();
             if (s >= 0) setDriving(s == 1);
+            checkNetwork();
             if (carAudio) openGate(); // the car rewrites the gate on every source change
             if (playing) showMedia();
             h.postDelayed(this, 1000);
@@ -992,6 +1109,7 @@ public class Player extends Activity {
 
     @Override protected void onDestroy() {
         try { unregisterReceiver(regRx); } catch (Exception e) { }
+        try { unregisterReceiver(netRx); } catch (Exception e) { }
         h.removeCallbacksAndMessages(null);
         if (media != null) media.pause();
         giveCarAudio(); // the car's previous source comes back
