@@ -9,7 +9,7 @@ YouTube on the screen of Hyundai, Kia and Genesis cars with a Gen5W head unit, a
 - **Full screen by itself:** when parked, a video you open goes full screen. Tap the video for a Back button; the car's Back button works too.
 - **While driving:** the video is covered by a **now playing** screen with the title, a progress bar and big previous, play/pause and next buttons. The sound keeps going. Shift to Park and the video comes back, full screen, at the same spot.
 - **Keeps playing after you close it,** until you pick another source (radio, CarPlay, a call...). See [Good to know](#good-to-know) for YouTube's own limit on this.
-- **Sound through the car's speakers,** with the volume knob.
+- **Sound through the car's speakers,** with the volume knob, plus **YouTube's own volume** from 0 to 200% of the car's level (the speaker button, and on the now-playing screen).
 - **Its own keyboard;** the car's keyboard stays away.
 - **Day and night:** the app and YouTube's site follow the car's day and night.
 - **Sign-ins stay through updates.**
@@ -40,6 +40,7 @@ Open it with **Launch** on Gen5W YouTube App in NEMESIS Manager, or its **YouTub
 | Library | Your library: history, playlists, watch later |
 | Search YouTube | Tap to type a search with the app's keyboard |
 | Quality | YouTube's own quality menu (Auto picks the best for your signal) |
+| Speaker | YouTube's own volume: − and + in steps of 10%, from 0 to 200% of the car's level. The car's knob still sets the car's volume; this one is kept through updates |
 | Full screen | The video you're watching, full screen |
 | Keyboard | The app's keyboard |
 | ✕ | Close (while a video plays, the sound keeps going) |

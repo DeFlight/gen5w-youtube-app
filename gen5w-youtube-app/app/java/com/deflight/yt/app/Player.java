@@ -91,7 +91,9 @@ public class Player extends Activity {
     float dp;
     Handler h = new Handler();
 
-    Icon bBack, bHome, bSubs, bYou, bQuality, bFull, bKb, bClose, fsBack;
+    Icon bBack, bHome, bSubs, bYou, bQuality, bFull, bVol, bKb, bClose, fsBack;
+    LinearLayout volPill;
+    TextView volText, npVolText;
     LinearLayout bar, searchBox;
     EditText search;
     FrameLayout content, root;
@@ -214,6 +216,12 @@ public class Player extends Activity {
         bp.topMargin = px(16);
         content.addView(fsBack, bp);
 
+        volPill = buildVolumePill();
+        FrameLayout.LayoutParams vp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
+        vp.topMargin = px(12);
+        vp.rightMargin = px(16);
+        content.addView(volPill, vp);
+
         nowPlaying = buildNowPlaying();
         content.addView(nowPlaying, new FrameLayout.LayoutParams(-1, -1));
         blockedView = buildBlocked();
@@ -231,6 +239,7 @@ public class Player extends Activity {
         if (typedFocus) search.requestFocus(); else root.requestFocus();
         h.post(new Runnable() { public void run() { ready = true; } });
         showMedia();
+        showVolumeText();
         sync();
     }
 
@@ -300,6 +309,7 @@ public class Player extends Activity {
 
         bQuality = iconButton(Icon.QUALITY, new View.OnClickListener() { public void onClick(View v) { send("quality"); } });
         bFull = iconButton(Icon.FULL, new View.OnClickListener() { public void onClick(View v) { send("full"); } });
+        bVol = iconButton(Icon.SPEAKER, new View.OnClickListener() { public void onClick(View v) { showVolume(volPill.getVisibility() != View.VISIBLE); } });
         bKb = iconButton(Icon.KEYBOARD, new View.OnClickListener() { public void onClick(View v) { showKeyboard(!kbOpen); } });
         bClose = iconButton(Icon.CLOSE, new View.OnClickListener() { public void onClick(View v) { close(); } });
     }
@@ -603,6 +613,7 @@ public class Player extends Activity {
                     @Override public void onDisconnect(WebExtension.Port from) { if (port == from) port = null; }
                 });
                 send("driving", driving);
+                sendVolume();
             }
         }, "yt");
     }
@@ -617,6 +628,101 @@ public class Player extends Activity {
             if (on != null) o.put("on", on.booleanValue());
             port.postMessage(o);
         } catch (Throwable t) { L("send " + cmd + " failed: " + t); }
+    }
+
+    // ---------------------------------------------------------------- YouTube's own volume
+
+    /*
+     * YouTube's sound on its own, 0-200% of the car's media volume, in steps of 10%. The car's knob still sets the
+     * car's level. The page helper (assets/yt/page.js) turns the video down with its own volume, and up past 100%
+     * through a gain stage (Web Audio). Kept in /data/nemesis/yt.app/settings.properties, so it stays through updates.
+     */
+    static final int VOL_MIN = 0, VOL_MAX = 200, VOL_STEP = 10;
+    static int volume = -1;
+    static final java.io.File SETTINGS = new java.io.File("/data/nemesis/yt.app/settings.properties");
+
+    static int volume() {
+        if (volume >= 0) return volume;
+        volume = 100;
+        try {
+            java.util.Properties pr = new java.util.Properties();
+            java.io.FileInputStream in = new java.io.FileInputStream(SETTINGS);
+            pr.load(in);
+            in.close();
+            volume = Math.max(VOL_MIN, Math.min(VOL_MAX, Integer.parseInt(pr.getProperty("volume", "100").trim())));
+        } catch (Throwable t) { }
+        return volume;
+    }
+
+    void setVolume(int v) {
+        volume = Math.max(VOL_MIN, Math.min(VOL_MAX, v));
+        try {
+            java.util.Properties pr = new java.util.Properties();
+            pr.setProperty("volume", String.valueOf(volume));
+            java.io.FileOutputStream out = new java.io.FileOutputStream(SETTINGS);
+            pr.store(out, "Gen5W YouTube App");
+            out.close();
+        } catch (Throwable t) { L("volume not saved: " + t); }
+        L("volume " + volume + "%");
+        sendVolume();
+        showVolumeText();
+        if (volPill != null && volPill.getVisibility() == View.VISIBLE) { h.removeCallbacks(hideVolume); h.postDelayed(hideVolume, 5000); }
+    }
+
+    void sendVolume() {
+        if (port == null) return;
+        try {
+            JSONObject o = new JSONObject();
+            o.put("cmd", "volume");
+            o.put("level", volume());
+            port.postMessage(o);
+        } catch (Throwable t) { L("send volume failed: " + t); }
+    }
+
+    void showVolumeText() {
+        String t = volume() + "%";
+        if (volText != null) volText.setText(t);
+        if (npVolText != null) npVolText.setText("Volume " + t);
+    }
+
+    final Runnable hideVolume = new Runnable() { public void run() { showVolume(false); } };
+
+    void showVolume(boolean show) {
+        if (volPill == null) return;
+        volPill.setVisibility(show ? View.VISIBLE : View.GONE);
+        h.removeCallbacks(hideVolume);
+        if (show) h.postDelayed(hideVolume, 5000);
+        sync();
+    }
+
+    /** minus, the level, plus */
+    LinearLayout volumeRow(int size) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        Icon minus = new Icon(this, Icon.MINUS);
+        minus.ring = true;
+        minus.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { setVolume(volume() - VOL_STEP); } });
+        Icon plus = new Icon(this, Icon.PLUS);
+        plus.ring = true;
+        plus.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { setVolume(volume() + VOL_STEP); } });
+        TextView level = text("", 20, TEXT);
+        level.setGravity(Gravity.CENTER);
+        level.setMinWidth(px(150));
+        row.addView(minus, new LinearLayout.LayoutParams(px(size), px(size)));
+        row.addView(level, new LinearLayout.LayoutParams(-2, -2));
+        row.addView(plus, new LinearLayout.LayoutParams(px(size), px(size)));
+        return row;
+    }
+
+    LinearLayout buildVolumePill() {
+        LinearLayout pill = volumeRow(56);
+        volText = (TextView) pill.getChildAt(1);
+        pill.setPadding(px(12), px(8), px(12), px(8));
+        pill.setBackground(round(PILL, 36, EDGE));
+        pill.setClickable(true);
+        pill.setVisibility(View.GONE);
+        return pill;
     }
 
     void restartSession() {
@@ -670,11 +776,13 @@ public class Player extends Activity {
         if (bar == null) return;
         boolean on = !driving;
         bBack.color = !on ? GONE : canBack ? TEXT : OFF;
-        for (Icon i : new Icon[]{bHome, bSubs, bYou, bKb}) i.color = on ? TEXT : GONE;
+        for (Icon i : new Icon[]{bHome, bSubs, bYou, bVol, bKb}) i.color = on ? TEXT : GONE;
         bQuality.color = bFull.color = !on ? GONE : watching() ? TEXT : OFF;
         bKb.active = kbOpen && on;
         bClose.color = DIM;
-        for (Icon i : new Icon[]{bBack, bHome, bSubs, bYou, bQuality, bFull, bKb, bClose}) {
+        bVol.active = on && volPill != null && volPill.getVisibility() == View.VISIBLE;
+        if (!on && volPill != null) volPill.setVisibility(View.GONE);
+        for (Icon i : new Icon[]{bBack, bHome, bSubs, bYou, bQuality, bFull, bVol, bKb, bClose}) {
             i.setEnabled(on || i == bClose);
             i.invalidate();
         }
@@ -725,8 +833,8 @@ public class Player extends Activity {
         npFill.setBackground(round(ACCENT, 3, 0));
         npTrack.addView(npFill, new LinearLayout.LayoutParams(0, -1, 0));
         LinearLayout.LayoutParams trp = new LinearLayout.LayoutParams(px(720), px(6));
-        trp.topMargin = px(16);
-        trp.bottomMargin = px(16);
+        trp.topMargin = px(12);
+        trp.bottomMargin = px(12);
         card.addView(npTrack, trp);
 
         LinearLayout row = new LinearLayout(this);
@@ -752,6 +860,13 @@ public class Player extends Activity {
         row.addView(npPlay, pp);
         row.addView(next, new LinearLayout.LayoutParams(px(80), px(80)));
         card.addView(row);
+
+        // YouTube's own volume, also while driving
+        LinearLayout vrow = volumeRow(56);
+        npVolText = (TextView) vrow.getChildAt(1);
+        LinearLayout.LayoutParams vrp = new LinearLayout.LayoutParams(-2, -2);
+        vrp.topMargin = px(10);
+        card.addView(vrow, vrp);
 
         LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-2, -2);
         hp.topMargin = px(10);
@@ -1137,7 +1252,7 @@ public class Player extends Activity {
     /** Round button with a line icon drawn on a 24-unit grid, like the mockup. */
     class Icon extends View {
         static final int BACK = 0, HOME = 1, SUBS = 2, LIBRARY = 3, SEARCH = 4, QUALITY = 5, FULL = 6, KEYBOARD = 7,
-                CLOSE = 8, PREV = 9, PLAY = 10, PAUSE = 11, NEXT = 12;
+                CLOSE = 8, PREV = 9, PLAY = 10, PAUSE = 11, NEXT = 12, SPEAKER = 13, MINUS = 14, PLUS = 15;
         int kind;
         int color = TEXT;
         float stroke = 2, scale = 1;
@@ -1174,6 +1289,10 @@ public class Player extends Activity {
                 case PREV: solid = true; q.addRect(5, 5, 7.5f, 19, Path.Direction.CW); q.moveTo(19, 5); q.lineTo(9, 12); q.lineTo(19, 19); q.close(); break;
                 case PLAY: solid = true; q.moveTo(8, 5); q.lineTo(19, 12); q.lineTo(8, 19); q.close(); break;
                 case PAUSE: solid = true; q.addRect(6, 5, 10, 19, Path.Direction.CW); q.addRect(14, 5, 18, 19, Path.Direction.CW); break;
+                case SPEAKER: q.moveTo(4, 9.5f); q.lineTo(8, 9.5f); q.lineTo(13, 5); q.lineTo(13, 19); q.lineTo(8, 14.5f); q.lineTo(4, 14.5f); q.close();
+                    q.moveTo(16, 9); q.quadTo(18, 12, 16, 15); q.moveTo(18.5f, 6.5f); q.quadTo(22.5f, 12, 18.5f, 17.5f); break;
+                case MINUS: q.moveTo(6, 12); q.lineTo(18, 12); break;
+                case PLUS: q.moveTo(6, 12); q.lineTo(18, 12); q.moveTo(12, 6); q.lineTo(12, 18); break;
                 case NEXT: solid = true; q.moveTo(5, 5); q.lineTo(15, 12); q.lineTo(5, 19); q.close(); q.addRect(16.5f, 5, 19, 19, Path.Direction.CW); break;
             }
             if (shadow) {
